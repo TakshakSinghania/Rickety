@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rickety. Coffee on wobbly tables.</title>
+  <meta name="description" content="Rickety is a café where every table wobbles. Coffee gets spilled, and somebody draws a face on it." />
+  <meta name="theme-color" content="#f8f8f5" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+</head>
+<body>
+  <a class="skip" href="#menu">Skip to the menu</a>
+  <header>
+    <a class="mark" href="#top">Rickety</a>
+    <nav aria-label="Main"><a href="#menu">Menu</a><a href="#tables">Tables</a><a href="#visit">Find us</a><a class="order" hidden>Order</a></nav>
+  </header>
+  <main>
+    <section id="top">
+      <h1 class="sr">Rickety</h1>
+      <canvas id="hero" aria-hidden="true"></canvas>
+      <div class="under">
+        <p>Every table in this café wobbles. Coffee gets spilled. Then somebody finds a pen.</p>
+        <button type="button" class="btn" id="lean">Lean on the table</button>
+        <p class="note" id="who" role="status"></p>
+      </div>
+      <div id="slots"></div>
+    </section>
+
+    <section id="story" aria-label="How it started">
+      <div class="stage">
+        <div class="big" id="first"></div>
+        <ol>
+          <li><b>One Tuesday,</b> table three spilled a flat white.</li>
+          <li>We were looking for a cloth. <b>Somebody found a pen.</b></li>
+          <li>So we never fixed the tables. <b>There’s a pen on every one.</b></li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="menu">
+      <h2>The regulars</h2>
+      <p class="lead">Everything on the menu has been spilled at least once. This is how it came out. Go on, poke them.</p>
+      <ul class="cast" id="cast"></ul>
+      <div class="crumbs">
+        <h3>Crumbs</h3>
+        <ul id="crumbs"></ul>
+      </div>
+      <p class="sit" hidden><a class="btn order">Sit down and order</a> <span></span></p>
+    </section>
+
+    <section id="tables">
+      <h2>Pick your wobble</h2>
+      <p class="lead">Six tables. None of them level.</p>
+      <ul class="six" id="six"></ul>
+    </section>
+
+    <section id="visit">
+      <div class="where">
+        <h2>Come and spill something</h2>
+        <address>3 Uneven Row<br />at the top of the slope</address>
+        <p><b>8 to 6, every day.</b> The gap in the ring is when we’re asleep.</p>
+      </div>
+      <canvas id="clock" role="img" aria-label="A clock made from a coffee ring. Open from 8 in the morning to 6 in the evening."></canvas>
+      <div class="keep">
+        <div class="card"><div class="face" id="mine"></div><p id="mine-name">Your spill goes here</p><small id="mine-note">Lean on the table at the top and it will find its way down.</small></div>
+        <button type="button" class="btn" id="save">Spill something</button>
+      </div>
+    </section>
+  </main>
+  <footer><p>Rickety is a made-up café. The stains were made up too, but we’re proud of them.</p><a href="#top">Back to the table</a></footer>
+  <div id="pal" aria-hidden="true"></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
