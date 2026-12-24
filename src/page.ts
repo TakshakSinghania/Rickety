@@ -1,5 +1,10 @@
-// What the ordering page and the bar share: talking to the server, and building elements.
+// What the pages share: talking to the server, and building elements.
+import * as demo from './demo.ts';
+
+/** Built for static hosting: the café runs in the visitor's browser */
+export const DEMO = import.meta.env.VITE_DEMO === '1';
 export async function api<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
+  if (DEMO) return demo.call(path, body) as Promise<T>;
   let res: Response;
   try {
     res = await fetch('/api' + path, { method, headers: body === undefined ? undefined : { 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
@@ -11,6 +16,7 @@ export async function api<T>(path: string, method = 'GET', body?: unknown): Prom
 
 /** Calls `show` now and after every change. The browser reconnects by itself, unless the server answered with an error. */
 export function live<T>(path: string, show: (data: T) => void, lost: () => void) {
+  if (DEMO) return demo.watch(path, show, lost);
   let source: EventSource, timer = 0;
   const open = () => {
     source = new EventSource('/api' + path); source.onmessage = (e) => show(JSON.parse(e.data));

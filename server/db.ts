@@ -1,12 +1,10 @@
 import { randomBytes } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { MENU, SEATS } from '../src/menu.ts';
-import type { CartLine, MenuItem, Order, OrderLine, Status, Table } from './types.ts';
+import { priced } from './price.ts';
+import type { CartLine, MenuItem, Order, Status, Table } from './types.ts';
 
 export const newToken = () => randomBytes(16).toString('hex');
-
-/** A mistake in what the guest sent. Its message is safe to show them. */
-export class BadOrder extends Error {}
 
 export function openDb(file: string) {
   const db = new DatabaseSync(file);
@@ -65,23 +63,7 @@ export function openDb(file: string) {
       const existing = db.prepare('SELECT * FROM orders WHERE table_number = ? AND request_key = ?').get(table, key);
       if (existing) return toOrder(existing);
 
-      const items = new Map(menu().map((m) => [m.id, m]));
-      const lines = cart.map(({ itemId, quantity, choices }): OrderLine => {
-        const item = items.get(itemId);
-        if (!item) throw new BadOrder('Something in your order is no longer on the menu.');
-        if (item.soldOut) throw new BadOrder(`${item.name} just sold out. Take it off and try again.`);
-        const picked = item.options.map((group, i) => {
-          const choice = group.choices[choices[i] ?? 0];
-          if (!choice) throw new BadOrder(`Choose the options for ${item.name} again.`);
-          return choice;
-        });
-        return {
-          itemId, name: item.name, quantity,
-          options: item.options.flatMap((g, i) => (choices[i] ? [`${g.name}: ${picked[i].name}`] : [])),
-          unitPrice: item.price + picked.reduce((sum, c) => sum + c.price, 0),
-        };
-      });
-      const total = lines.reduce((sum, l) => sum + l.unitPrice * l.quantity, 0);
+      const { lines, total } = priced(cart, menu());
       const id = newToken();
       db.prepare('INSERT INTO orders (id, request_key, table_number, note, lines, total, created_at) VALUES (?,?,?,?,?,?,?)')
         .run(id, key, table, note, JSON.stringify(lines), total, Date.now());

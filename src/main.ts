@@ -8,6 +8,7 @@ import { Pen, INK, PAPER } from './ink.ts';
 import { paint, COFFEE } from './stain.ts';
 import { Wobbler } from './table.ts';
 import { MENU, SEATS } from './menu.ts';
+import { api } from './page.ts';
 
 const $ = <T extends HTMLElement>(q: string) => document.querySelector<T>(q)!;
 const quiet = matchMedia('(prefers-reduced-motion: reduce)'), still = () => quiet.matches, touch = matchMedia('(hover: none)');
@@ -52,7 +53,7 @@ REGULARS.forEach((r, i) => {
 $('#crumbs').innerHTML = MENU.filter((m) => m.kind === 'crumb').map((m) => `<li><span>${m.name}</span><b>₹${m.price}</b></li>`).join('');
 
 /* ---- ordering, if the server is there (the site also works as plain files) ---- */
-fetch('/api/menu').then((r) => r.json()).then(({ demo }: { demo?: { table: number; path: string } }) => {
+api<{ demo?: { table: number; path: string } }>('/menu').then(({ demo }) => {
   if (!demo) return; for (const a of document.querySelectorAll<HTMLAnchorElement>('a.order')) { a.href = demo.path; a.hidden = false; }
   $('.sit span').textContent = `You’ll be at table ${demo.table}. In the café, the code on your table does this.`; $('.sit').hidden = false;
 }, () => {});

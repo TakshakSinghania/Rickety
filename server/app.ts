@@ -1,7 +1,8 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { EventEmitter } from 'node:events';
 import express, { type NextFunction, type Request, type Response } from 'express';
-import { BadOrder, newToken, type Db } from './db.ts';
+import { newToken, type Db } from './db.ts';
+import { BadOrder } from './price.ts';
 import { DEMO_TABLE } from '../src/menu.ts';
 import { STATUSES, type CartLine } from './types.ts';
 

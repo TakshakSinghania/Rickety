@@ -6,7 +6,7 @@ import type { MenuItem, Order, Status, Table } from '../server/types.ts';
 import { Figure } from './figure.ts';
 import { Pen } from './ink.ts';
 import { SEATS } from './menu.ts';
-import { api, el, live, redraw, rupees } from './page.ts';
+import { api, DEMO, el, live, redraw, rupees } from './page.ts';
 import { table, TABLES } from './table.ts';
 
 const app = document.querySelector('#app')!;
@@ -75,7 +75,7 @@ function counter() {
     showStock(data.items); document.title = `${columns[0].count.textContent} new, Rickety bar`;
     const last = Math.max(0, ...data.orders.map((o) => o.number)); if (newest >= 0 && last > newest) ring(); newest = Math.max(newest, last);
   }, () => { lost.hidden = false; });
-  app.replaceChildren(el('div', { class: 'head no-print' }, el('nav', { 'aria-label': 'Bar' }, ...tabs), el('button', { type: 'button', onclick: () => api('/bar/logout', 'POST', {}).then(() => { leave(); login(); }, fail) }, 'Sign out')), lost, problem, slot);
+  app.replaceChildren(el('div', { class: 'head no-print' }, el('nav', { 'aria-label': 'Bar' }, ...tabs), el('button', { type: 'button', onclick: () => api('/bar/logout', 'POST', {}).then(() => { leave(); login(); }, fail) }, 'Sign out')), ...(DEMO ? [el('p', { class: 'demo no-print' }, 'This is a demo. Orders stay in your own browser, so ordering from another phone won’t show up here.')] : []), lost, problem, slot);
   open('Orders', orders);
 }
 
