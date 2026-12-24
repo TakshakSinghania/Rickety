@@ -10,6 +10,7 @@
 ╚═╝  ╚═╝╚═╝ ╚═════╝╚═╝  ╚═╝╚══════╝   ╚═╝      ╚═╝
 ```
 
+[![Live Demo](https://img.shields.io/badge/Demo-Live_on_Vercel-success?style=flat&logo=vercel)](https://rickety.vercel.app)
 [![Node.js](https://img.shields.io/badge/Node.js-24+-5FA04E.svg?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-7.1-3178C6.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Vite-8.4-646CFF.svg?logo=vite&logoColor=white)](https://vite.dev/)
@@ -18,7 +19,7 @@
 [![UI framework](https://img.shields.io/badge/UI_framework-none-2340C9.svg)](#tech-stack)
 [![Express](https://img.shields.io/badge/Express-5.3-000000.svg?logo=express&logoColor=white)](https://expressjs.com/)
 [![SQLite](https://img.shields.io/badge/SQLite-node:sqlite-003B57.svg?logo=sqlite&logoColor=white)](https://nodejs.org/api/sqlite.html)
-[![Tests](https://img.shields.io/badge/Tests-10_Passing-brightgreen.svg)](#automated-testing)
+[![Tests](https://img.shields.io/badge/Tests-12_Passing-brightgreen.svg)](#automated-testing)
 
 > [!IMPORTANT]
 > **CREATIVE FRONT-END & UI/UX SHOWCASE**<br>
@@ -27,6 +28,8 @@
 > painted by a WebGL shader, and **ballpoint doodles** drawn on top of them, live, line by line. There are no
 > illustrations, photos or icon packs in the pages. The same characters then run the **table ordering**: guests put
 > them on a tray, watch them get poured, and see them walk to the table.
+>
+> 🌐 **Live Demo**: [https://rickety.vercel.app](https://rickety.vercel.app)
 
 <p align="center">
   <img src="docs/screenshots/opening.gif" alt="The word Rickety is drawn in blue ballpoint on a long table. The table tips, coffee jumps out of the cup, and the stain it leaves grows eyes, legs and a name." width="100%">
@@ -56,6 +59,7 @@
 - [Project Structure](#project-structure)
 - [API Reference](#api-reference)
 - [Local Development & Setup](#local-development--setup)
+- [Deployment](#deployment)
 - [Automated Testing](#automated-testing)
 - [Limitations](#limitations)
 - [License & Authorship](#license--authorship)
@@ -197,7 +201,7 @@ table, slowly, because of the tables"), and prices, allergens and errors are alw
 | **Opening scene** | [`src/hero.ts`](src/hero.ts) | Table, letters, glass and flying drops, simulated and drawn on one canvas |
 | **Small figures** | [`src/figure.ts`](src/figure.ts) | The tray and the tracker: outlines that fill with colour as a drink is poured, then walk |
 
-The home page loads about 21 kB of JavaScript (gzipped) plus the font. Scrolling stayed at 60 frames per second on the
+The home page loads about 23 kB of JavaScript (gzipped) plus the font. Scrolling stayed at 60 frames per second on the
 Mac it was built on.
 
 ---
@@ -276,9 +280,11 @@ Rickety/
 │   ├── main.ts             # Website
 │   ├── order.ts            # Guest side
 │   ├── bar.ts              # Staff side
-│   ├── page.ts             # Helpers for the ordering pages
+│   ├── page.ts             # Helpers shared by the pages
+│   ├── demo.ts             # The café without a server, for the live demo
 │   └── *.css               # Shared base, then one file per page
-├── server/                 # Express API and SQLite
+├── server/                 # Express API, SQLite and price rules
+├── vercel.json             # Live demo build and addresses
 └── docs/screenshots/       # Pictures in this README
 ```
 
@@ -352,11 +358,26 @@ npm run dev
 npm run build && npm start
 ```
 
-The website also works as plain static files from `dist/`. The ordering buttons stay hidden when there is no server.
+This is the full version, with orders shared between every phone and the bar. The website alone also works as plain
+static files from `dist/`, with the ordering buttons hidden.
 
 > [!NOTE]
 > The website links to table 3 so that visitors can try ordering. A real café should remove `DEMO_TABLE` from
 > `src/menu.ts`, print its QR codes from its public address, and keep `rickety.db`, which holds the table codes.
+
+---
+
+## Deployment
+
+The [live demo](https://rickety.vercel.app) runs on Vercel as static files, and every push to `main` updates it. There is no server behind
+it: [`vercel.json`](vercel.json) builds with `VITE_DEMO=1`, which swaps the API for [`src/demo.ts`](src/demo.ts).
+
+| | Live demo | Full version |
+|---|---|---|
+| **Orders** | Stay in the visitor's own browser | Shared, saved in SQLite |
+| **Progress** | Drinks are made and carried by themselves | Staff move each order along |
+| **Staff screen** | [Open to anyone](https://rickety.vercel.app/bar), with sample orders | Behind a password |
+| **Hosting** | Any static host | One Node.js server with a disk that keeps its files |
 
 ---
 
@@ -370,6 +391,7 @@ npm test
 |---|---:|---|
 | **Ordering** | 7 | Prices taken from the menu, repeated orders, bad orders, staff password, live updates, unpaid orders, sold-out items and renewed table codes |
 | **Characters** | 3 | Random spills can always hold a face and stand on the ground, seeds repeat exactly, and every menu item has a character |
+| **Live demo** | 2 | The browser-only version uses the same prices, takes an order once, moves it along, and refuses sold-out items |
 
 ---
 
@@ -378,7 +400,9 @@ npm test
 - The café, its address, menu and prices are invented.
 - Nothing is paid online. Guests pay at the bar, and staff mark the order as paid.
 - Staff can't cancel an order yet.
-- Checked in Chrome at phone, tablet and desktop sizes. Not yet tried in Safari or on a real phone.
+- Checked in Chrome at phone, tablet and desktop sizes, and in Safari's engine (WebKit) at phone and desktop sizes. Not
+  yet tried on a real phone.
+- In the live demo, an order placed on one device doesn't appear on another.
 - Built for one café on one server: rate limits and live updates are kept in that process.
 
 ---
